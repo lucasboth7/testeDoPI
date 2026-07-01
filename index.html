@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Desafio do π</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4a00e0,#8e2de2);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:900px;
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+h1{
+    text-align:center;
+    color:#4a00e0;
+    margin-bottom:25px;
+}
+
+#pi{
+    font-size:30px;
+    line-height:50px;
+    text-align:center;
+    word-break:break-word;
+    margin-bottom:30px;
+    letter-spacing:2px;
+}
+
+.correct{
+    color:#22a447;
+    font-weight:bold;
+}
+
+.wrong{
+    color:#e53935;
+    background:#ffd8d8;
+    border-radius:4px;
+    font-weight:bold;
+}
+
+.current{
+    background:#ffd54f;
+    border-radius:4px;
+    padding:2px;
+}
+
+.future{
+    color:#b8b8b8;
+}
+
+input{
+
+    width:100%;
+    padding:18px;
+    font-size:24px;
+    text-align:center;
+    border-radius:10px;
+    border:2px solid #888;
+    outline:none;
+
+}
+
+input:focus{
+    border-color:#4a00e0;
+}
+
+.progress{
+
+    margin-top:25px;
+    width:100%;
+    height:18px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+
+}
+
+.bar{
+
+    width:0%;
+    height:100%;
+    background:#4a00e0;
+    transition:.2s;
+
+}
+
+.info{
+
+    display:flex;
+    justify-content:space-between;
+    margin-top:25px;
+    font-size:20px;
+
+}
+
+button{
+
+    display:block;
+    margin:30px auto 0;
+    padding:15px 35px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#4a00e0;
+    color:white;
+    transition:.2s;
+
+}
+
+button:hover{
+
+    background:#3700b3;
+
+}
+
+#fim{
+
+    margin-top:25px;
+    text-align:center;
+    font-size:28px;
+    color:#22a447;
+    font-weight:bold;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🧠 Desafio do π</h1>
+
+<div id="pi"></div>
+
+<input
+id="entrada"
+maxlength="42"
+placeholder="Digite o π exatamente igual acima..."
+autocomplete="off">
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="info">
+
+<div>✔ Acertos: <span id="acertos">0</span></div>
+
+<div>❌ Erros: <span id="erros">0</span></div>
+
+<div>⏱ Tempo: <span id="tempo">8</span>s</div>
+
+</div>
+
+<button id="reiniciar">🔄 Reiniciar</button>
+
+<div id="fim"></div>
+
+</div>
+
+<script>
+
+const pi="3.1415926535897932384626433832795028841971";
+
+const piDiv=document.getElementById("pi");
+const entrada=document.getElementById("entrada");
+
+const acertos=document.getElementById("acertos");
+const erros=document.getElementById("erros");
+
+const tempo=document.getElementById("tempo");
+const fim=document.getElementById("fim");
+const bar=document.getElementById("bar");
+
+let iniciou=false;
+let segundos=8;
+let cronometro;
+
+function atualizar(){
+
+    let html="";
+
+    let certo=0;
+    let errado=0;
+
+    for(let i=0;i<pi.length;i++){
+
+        if(i<entrada.value.length){
+
+            if(entrada.value[i]===pi[i]){
+
+                html+=`<span class="correct">${pi[i]}</span>`;
+                certo++;
+
+            }else{
+
+                html+=`<span class="wrong">${pi[i]}</span>`;
+                errado++;
+
+            }
+
+        }else if(i===entrada.value.length){
+
+            html+=`<span class="current">${pi[i]}</span>`;
+
+        }else{
+
+            html+=`<span class="future">${pi[i]}</span>`;
+
+        }
+
+    }
+
+    piDiv.innerHTML=html;
+
+    acertos.textContent=certo;
+    erros.textContent=errado;
+
+    bar.style.width=((certo/pi.length)*100)+"%";
+
+    if(entrada.value===pi){
+
+        clearInterval(cronometro);
+
+        entrada.disabled=true;
+
+        fim.innerHTML=
+        "🎉 Parabéns! Você digitou todas as 42 posições do π em "+segundos+" segundos!";
+
+    }
+
+}
+
+atualizar();
+
+entrada.addEventListener("input",()=>{
+
+    if(!iniciou){
+
+        iniciou=true;
+
+        cronometro=setInterval(()=>{
+
+            segundos++;
+            tempo.textContent=segundos;
+
+        },1000);
+
+    }
+
+    atualizar();
+
+});
+
+document.getElementById("reiniciar").addEventListener("click",()=>{
+
+    clearInterval(cronometro);
+
+    iniciou=false;
+
+    segundos=8;
+
+    tempo.textContent=8;
+
+    entrada.disabled=false;
+    entrada.value="";
+    entrada.focus();
+
+    fim.innerHTML="";
+
+    atualizar();
+
+});
+
+</script>
+
+</body>
+</html>
